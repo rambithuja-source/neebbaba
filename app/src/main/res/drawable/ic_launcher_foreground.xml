@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Drop shadow path -->
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M34,30 L46,30 L66,74 L66,30 L76,30 L76,78 L64,78 L44,34 L44,78 L34,78 Z" />
+    <!-- Main N letter logo with clean blue gradient -->
+    <path
+        android:pathData="M32,28 L44,28 L64,72 L64,28 L74,28 L74,76 L62,76 L42,32 L42,76 L32,76 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="32"
+                android:startY="28"
+                android:endX="74"
+                android:endY="76"
+                android:type="linear">
+                <item android:color="#00D2FF" android:offset="0.0" />
+                <item android:color="#0066FF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Core networking nodes -->
+    <group>
+        <!-- Top Left Node -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 38,28 A 4,4 0 1,1 30,28 A 4,4 0 1,1 38,28 Z" />
+        <!-- Bottom Right Node -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 74,76 A 4,4 0 1,1 66,76 A 4,4 0 1,1 74,76 Z" />
+        <!-- Accent circles -->
+        <path
+            android:fillColor="#00D2FF"
+            android:pathData="M 44,28 A 2,2 0 1,1 40,28 A 2,2 0 1,1 44,28 Z" />
+        <path
+            android:fillColor="#0066FF"
+            android:pathData="M 68,76 A 2,2 0 1,1 64,76 A 2,2 0 1,1 68,76 Z" />
+    </group>
+</vector>
