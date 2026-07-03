@@ -55,6 +55,22 @@ import com.example.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+import android.graphics.pdf.PdfDocument
+import android.graphics.Paint
+import android.graphics.Canvas
+import android.graphics.Color as AndroidColor
+import android.graphics.Typeface
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
+import android.os.Environment
+import android.content.ContentValues
+import android.provider.MediaStore
+import android.os.Build
+
 @Composable
 fun AppContent(viewModel: AppViewModel) {
     val isLoggedIn by viewModel.isLoggedIn.collectAsState()
@@ -1992,24 +2008,45 @@ fun ProfileScreen(viewModel: AppViewModel) {
                         Spacer(modifier = Modifier.height(20.dp))
 
                         // Actions Row
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             Button(
                                 onClick = { showEditDialog = true },
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Icon(imageVector = Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(viewModel.translate("edit_profile"))
+                                Text(viewModel.translate("edit_profile"), maxLines = 1, fontSize = 12.sp)
                             }
 
+                            val context = LocalContext.current
+                            val dashboardData = remember {
+                                listOf(
+                                    EngagementMetric("Mon", 1200, 320),
+                                    EngagementMetric("Tue", 1500, 410),
+                                    EngagementMetric("Wed", 1800, 540),
+                                    EngagementMetric("Thu", 1400, 380),
+                                    EngagementMetric("Fri", 2200, 680),
+                                    EngagementMetric("Sat", 2800, 810),
+                                    EngagementMetric("Sun", 2500, 750)
+                                )
+                            }
                             Button(
-                                onClick = { viewModel.navigateTo("admin") },
+                                onClick = {
+                                    exportPdfReport(context, dashboardData, viewModel)
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface),
                                 border = BorderStroke(1.dp, PrimaryBlue),
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f).testTag("export_analytics_button")
                             ) {
-                                Text(viewModel.translate("admin_panel"), color = PrimaryBlue)
+                                Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = "Export PDF", tint = PrimaryBlue, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(viewModel.translate("export_analytics"), color = PrimaryBlue, maxLines = 1, fontSize = 12.sp)
                             }
                         }
                     }
@@ -2062,6 +2099,17 @@ fun ProfileScreen(viewModel: AppViewModel) {
                             onCheckedChange = { viewModel.toggleTwoFactor(it) },
                             colors = SwitchDefaults.colors(checkedThumbColor = PrimaryBlue)
                         )
+                    }
+                    Divider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.navigateTo("admin") },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(imageVector = Icons.Default.AdminPanelSettings, contentDescription = "Admin Panel", tint = PrimaryBlue)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(viewModel.translate("admin_panel"), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                     }
                     Divider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 8.dp))
                     Row(
@@ -2931,6 +2979,206 @@ fun EngagementDashboardCard(viewModel: AppViewModel) {
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            val context = LocalContext.current
+            Button(
+                onClick = {
+                    exportPdfReport(context, data, viewModel)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("export_analytics_button"),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PrimaryBlue,
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PictureAsPdf,
+                    contentDescription = "Export PDF",
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = viewModel.translate("export_analytics"),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+            }
         }
+    }
+}
+
+fun exportPdfReport(context: Context, data: List<EngagementMetric>, viewModel: AppViewModel) {
+    try {
+        val pdfDocument = PdfDocument()
+        // A4 page: width = 595, height = 842
+        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+        val page = pdfDocument.startPage(pageInfo)
+        val canvas = page.canvas
+        
+        val paint = Paint()
+        
+        // Background color
+        paint.color = AndroidColor.WHITE
+        canvas.drawRect(0f, 0f, 595f, 842f, paint)
+        
+        // Primary title - Neebbaba
+        paint.color = AndroidColor.parseColor("#005FB0") // PrimaryBlue
+        paint.textSize = 28f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        canvas.drawText("Neebbaba", 40f, 60f, paint)
+        
+        // Report Subtitle
+        paint.color = AndroidColor.parseColor("#44474E")
+        paint.textSize = 14f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+        canvas.drawText("Professional Portfolio Analytics Report", 40f, 85f, paint)
+        
+        // Divider line
+        paint.color = AndroidColor.parseColor("#DEE2F1")
+        paint.strokeWidth = 2f
+        canvas.drawLine(40f, 105f, 555f, 105f, paint)
+        
+        // Metadata (Date / Author)
+        paint.color = AndroidColor.parseColor("#94A3B8")
+        paint.textSize = 10f
+        val timestamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+        canvas.drawText("Generated on: $timestamp", 40f, 125f, paint)
+        canvas.drawText("Secure Professional Portfolio", 400f, 125f, paint)
+        
+        // KPI block backgrounds
+        paint.color = AndroidColor.parseColor("#F3F7FC")
+        // Post Reach KPI Card
+        canvas.drawRoundRect(40f, 150f, 280f, 230f, 12f, 12f, paint)
+        // Profile Visits KPI Card
+        canvas.drawRoundRect(315f, 150f, 555f, 230f, 12f, 12f, paint)
+        
+        // Post Reach text
+        paint.color = AndroidColor.parseColor("#44474E")
+        paint.textSize = 11f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        canvas.drawText("TOTAL POST REACH", 60f, 180f, paint)
+        
+        paint.color = AndroidColor.parseColor("#001D34") // DeepBlue
+        paint.textSize = 24f
+        val totalReach = data.sumOf { it.reach }
+        canvas.drawText(String.format("%,d", totalReach), 60f, 210f, paint)
+        
+        // Profile Visits text
+        paint.color = AndroidColor.parseColor("#44474E")
+        paint.textSize = 11f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        canvas.drawText("TOTAL PROFILE VISITS", 335f, 180f, paint)
+        
+        paint.color = AndroidColor.parseColor("#001D34") // DeepBlue
+        paint.textSize = 24f
+        val totalVisits = data.sumOf { it.profileVisits }
+        canvas.drawText(String.format("%,d", totalVisits), 335f, 210f, paint)
+        
+        // Weekly Data Table Header
+        paint.color = AndroidColor.parseColor("#005FB0") // Header row bg
+        canvas.drawRect(40f, 260f, 555f, 290f, paint)
+        
+        paint.color = AndroidColor.WHITE
+        paint.textSize = 11f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        canvas.drawText("DAY", 60f, 278f, paint)
+        canvas.drawText("POST REACH", 200f, 278f, paint)
+        canvas.drawText("PROFILE VISITS", 380f, 278f, paint)
+        
+        // Table Data rows
+        var currentY = 320f
+        val rowHeight = 35f
+        
+        data.forEachIndexed { index, metric ->
+            // Zebra striping background
+            if (index % 2 == 0) {
+                paint.color = AndroidColor.parseColor("#FAFAFA")
+                canvas.drawRect(40f, currentY - 20f, 555f, currentY + 15f, paint)
+            }
+            
+            // Text values
+            paint.color = AndroidColor.parseColor("#001D34")
+            paint.textSize = 11f
+            paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            canvas.drawText(metric.label, 60f, currentY, paint)
+            canvas.drawText(String.format("%,d", metric.reach), 200f, currentY, paint)
+            canvas.drawText(String.format("%,d", metric.profileVisits), 380f, currentY, paint)
+            
+            // Draw a subtle line between rows
+            paint.color = AndroidColor.parseColor("#F1F5F9")
+            paint.strokeWidth = 1f
+            canvas.drawLine(40f, currentY + 15f, 555f, currentY + 15f, paint)
+            
+            currentY += rowHeight
+        }
+        
+        // Professional Footer / Signature
+        paint.color = AndroidColor.parseColor("#94A3B8")
+        paint.textSize = 10f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        canvas.drawText("This report is generated securely from your professional profile. Use it for your portfolio representation.", 40f, 780f, paint)
+        
+        // Complete current page
+        pdfDocument.finishPage(page)
+        
+        // Write file
+        val fileName = "Neebbaba_Analytics_Report_${System.currentTimeMillis()}.pdf"
+        var pdfFile: File? = null
+        
+        // First try to save to Public Downloads via MediaStore if SDK >= 29
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+            if (uri != null) {
+                resolver.openOutputStream(uri)?.use { outputStream ->
+                    pdfDocument.writeTo(outputStream)
+                }
+            }
+        }
+        
+        // Also save to app cache directory to support immediate sharing via Intent
+        val cacheFile = File(context.cacheDir, fileName)
+        FileOutputStream(cacheFile).use { fos ->
+            pdfDocument.writeTo(fos)
+        }
+        pdfFile = cacheFile
+        
+        pdfDocument.close()
+        
+        // Notify success
+        Toast.makeText(context, viewModel.translate("export_success"), Toast.LENGTH_LONG).show()
+        
+        // Share Intent
+        if (pdfFile != null && pdfFile.exists()) {
+            val contentUri = FileProvider.getUriForFile(
+                context,
+                "com.example.fileprovider",
+                pdfFile
+            )
+            
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                putExtra(Intent.EXTRA_SUBJECT, "Neebbaba Engagement Analytics Report")
+                putExtra(Intent.EXTRA_TEXT, "Here is my professional engagement analytics report from Neebbaba.")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            
+            context.startActivity(Intent.createChooser(shareIntent, "Share Portfolio Report"))
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        Toast.makeText(context, viewModel.translate("export_error") + ": " + e.localizedMessage, Toast.LENGTH_LONG).show()
     }
 }

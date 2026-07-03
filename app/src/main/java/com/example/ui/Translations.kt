@@ -78,7 +78,10 @@ object Translations {
         "profile_visits" to "Profile Visits",
         "weekly_overview" to "Weekly Engagement Analytics",
         "total_reach" to "Total Reach",
-        "total_visits" to "Total Visits"
+        "total_visits" to "Total Visits",
+        "export_analytics" to "Export PDF Report",
+        "export_success" to "PDF report exported successfully!",
+        "export_error" to "Failed to export PDF"
     )
 
     private val hi = mapOf(
@@ -158,7 +161,10 @@ object Translations {
         "profile_visits" to "प्रोफ़ाइल विज़िट",
         "weekly_overview" to "साप्ताहिक सहभागिता विश्लेषण",
         "total_reach" to "कुल रीच",
-        "total_visits" to "कुल विज़िट"
+        "total_visits" to "कुल विज़िट",
+        "export_analytics" to "पीडीएफ रिपोर्ट निर्यात करें",
+        "export_success" to "पीडीएफ रिपोर्ट सफलतापूर्वक निर्यात की गई!",
+        "export_error" to "पीडीएफ निर्यात करने में विफल"
     )
 
     private val mr = mapOf(
@@ -238,7 +244,10 @@ object Translations {
         "profile_visits" to "प्रोफाइल व्हिजिट",
         "weekly_overview" to "साप्ताहिक सहभागिता विश्लेषण",
         "total_reach" to "एकूण रीच",
-        "total_visits" to "एकूण व्हिजिट"
+        "total_visits" to "एकूण व्हिजिट",
+        "export_analytics" to "पीडीएफ रिपोर्ट निर्यात करा",
+        "export_success" to "पीडीएफ रिपोर्ट यशस्वीरित्या निर्यात केली!",
+        "export_error" to "पीडीएफ निर्यात करण्यात अयशस्वी"
     )
 
     fun translate(key: String, lang: String): String {
